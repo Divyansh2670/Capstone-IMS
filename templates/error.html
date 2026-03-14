@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - IMS Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-boxes"></i>
+                IMS Dashboard
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="/" class="nav-link active">Home</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="card text-center" style="max-width: 760px; margin: 3rem auto;">
+            <div class="card-header">
+                <i class="fas fa-triangle-exclamation fa-4x text-danger mb-4"></i>
+                <h1 class="card-title">Something Went Wrong</h1>
+                <p class="card-subtitle">{{ error }}</p>
+            </div>
+            <div class="d-flex justify-center" style="gap: 0.75rem; flex-wrap: wrap;">
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-house"></i>
+                    Back to Home
+                </a>
+                <a href="/inventory" class="btn btn-outline">
+                    <i class="fas fa-box-open"></i>
+                    Go to Inventory
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

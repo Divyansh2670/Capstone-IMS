@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - IMS Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-boxes"></i>
+                IMS Dashboard
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/inventory" class="nav-link active">Inventory</a></li>
+                <li><a href="/analytics" class="nav-link">Analytics</a></li>
+                <li><a href="/predict" class="nav-link">Predictions</a></li>
+                <li><a href="http://localhost:5173/login" class="nav-link">CRM</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="card mb-6">
+            <div class="inventory-header-row">
+                <div>
+                    <h1 class="card-title">
+                        <i class="fas fa-plus-circle text-primary"></i>
+                        Add Product
+                    </h1>
+                    <p class="card-subtitle">Create a new inventory item with all required details.</p>
+                </div>
+                <a href="/inventory" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Inventory
+                </a>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+        <div class="alert alert-success">{{ success }}</div>
+        {% endif %}
+
+        <div class="card">
+            <form method="POST" action="/inventory/add" class="product-form-panel">
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="product_id">Product ID</label>
+                        <input class="form-control" id="product_id" name="product_id" type="number" min="1" step="1" value="{{ form_data.product_id if form_data.product_id else next_product_id }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="product_name">Product Name</label>
+                        <input class="form-control" id="product_name" name="product_name" type="text" value="{{ form_data.product_name }}" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="quantity_stock">Quantity In Stock</label>
+                        <input class="form-control" id="quantity_stock" name="quantity_stock" type="number" min="0" step="1" value="{{ form_data.quantity_stock }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="minimum_stock_level">Minimum Stock Level</label>
+                        <input class="form-control" id="minimum_stock_level" name="minimum_stock_level" type="number" min="0" step="1" value="{{ form_data.minimum_stock_level }}" required>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="total_revenue">Total Revenue</label>
+                        <input class="form-control" id="total_revenue" name="total_revenue" type="number" min="0" step="0.01" value="{{ form_data.total_revenue }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="expiry_date">Expiry Date</label>
+                        <input class="form-control" id="expiry_date" name="expiry_date" type="date" value="{{ form_data.expiry_date }}">
+                    </div>
+                </div>
+
+                <div class="product-form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i>
+                        Add Product
+                    </button>
+                    <a href="/inventory" class="btn btn-outline">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

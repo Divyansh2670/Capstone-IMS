@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management - IMS Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="/" class="navbar-brand">
+                <i class="fas fa-boxes"></i>
+                IMS Dashboard
+            </a>
+            <ul class="navbar-nav">
+                <li><a href="/" class="nav-link">Home</a></li>
+                <li><a href="/inventory" class="nav-link active">Inventory</a></li>
+                <li><a href="/analytics" class="nav-link">Analytics</a></li>
+                <li><a href="/predict" class="nav-link">Predictions</a></li>
+                <li><a href="http://localhost:5173/login" class="nav-link">CRM</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="card mb-6">
+            <div class="inventory-header-row">
+                <div>
+                    <h1 class="card-title">
+                        <i class="fas fa-store text-primary"></i>
+                        Product Catalog
+                    </h1>
+                    <p class="card-subtitle">
+                        Browse products like an e-commerce catalog, open each product page, and update details.
+                    </p>
+                </div>
+                <a href="/inventory/add" class="btn btn-primary inventory-add-btn">
+                    <i class="fas fa-plus"></i>
+                    Add Product
+                </a>
+            </div>
+        </div>
+
+        {% if metrics %}
+        <div class="grid grid-4 mb-6">
+            <div class="stats-card">
+                <div class="stats-number">{{ metrics.total_products }}</div>
+                <div class="stats-label">Total Products</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-number">{{ metrics.low_stock_count }}</div>
+                <div class="stats-label">Low Stock Items</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-number">{{ "%.0f"|format(metrics.average_stock_level) }}</div>
+                <div class="stats-label">Avg Stock Level</div>
+            </div>
+            <div class="stats-card">
+                <div class="stats-number">${{ "%.0f"|format(metrics.total_revenue) }}</div>
+                <div class="stats-label">Total Revenue</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="product-grid mb-6">
+            {% for product in products %}
+            <a class="product-card" href="/inventory/product/{{ product.product_id }}">
+                <div class="product-card-top">
+                    <span class="badge badge-info">#{{ product.product_id }}</span>
+                    {% if product.is_low_stock %}
+                    <span class="badge badge-danger">Low Stock</span>
+                    {% else %}
+                    <span class="badge badge-success">Healthy</span>
+                    {% endif %}
+                </div>
+                <h3 class="product-title">{{ product.product_name }}</h3>
+                <div class="product-meta">
+                    <div class="product-meta-item">
+                        <span class="product-meta-label">In Stock</span>
+                        <strong>{{ product.quantity_stock }}</strong>
+                    </div>
+                    <div class="product-meta-item">
+                        <span class="product-meta-label">Min Level</span>
+                        <strong>{{ product.minimum_stock_level }}</strong>
+                    </div>
+                    <div class="product-meta-item">
+                        <span class="product-meta-label">Revenue</span>
+                        <strong>${{ "%.2f"|format(product.total_revenue) }}</strong>
+                    </div>
+                    <div class="product-meta-item">
+                        <span class="product-meta-label">Expiry</span>
+                        <strong>{{ product.expiry_date if product.expiry_date else 'N/A' }}</strong>
+                    </div>
+                </div>
+                <div class="product-card-footer">
+                    <span>Open Product Page</span>
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        {% if not products %}
+        <div class="card text-center mb-6">
+            <div class="card-header">
+                <i class="fas fa-box-open fa-3x text-info mb-3"></i>
+                <h2 class="card-title">No Products Yet</h2>
+                <p class="card-subtitle">Add your first product to start building your inventory catalog.</p>
+            </div>
+            <a href="/inventory/add" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                Add Product
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-2 mb-6">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                        Low Stock Products
+                    </h2>
+                    <p class="card-subtitle">Products that need restocking</p>
+                </div>
+
+                {% if restock_recommendations %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Current Stock</th>
+                                <th>Min Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in restock_recommendations %}
+                            <tr>
+                                <td><span class="badge badge-info">{{ product.product_id }}</span></td>
+                                <td><strong>{{ product.product_name }}</strong></td>
+                                <td><span class="text-danger">{{ product.quantity_stock }}</span></td>
+                                <td>{{ product.minimum_stock_level }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center p-6">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h3 class="text-success">All Good</h3>
+                    <p class="text-muted">No products are currently low on stock.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-clock text-danger"></i>
+                        Near Expiry Products
+                    </h2>
+                    <p class="card-subtitle">Products expiring within 7 days</p>
+                </div>
+
+                {% if near_expiry_recommendations %}
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Expiry Date</th>
+                                <th>Days Left</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in near_expiry_recommendations %}
+                            <tr>
+                                <td><span class="badge badge-info">{{ product.product_id }}</span></td>
+                                <td><strong>{{ product.product_name }}</strong></td>
+                                <td>{{ product.expiry_date.strftime('%d/%m/%Y') if product.expiry_date else 'N/A' }}</td>
+                                <td>
+                                    {% if product.days_until_expiry <= 0 %}
+                                        <span class="badge badge-danger">Expired</span>
+                                    {% elif product.days_until_expiry <= 3 %}
+                                        <span class="badge badge-danger">{{ product.days_until_expiry }} days</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">{{ product.days_until_expiry }} days</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center p-6">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h3 class="text-success">No Expiry Issues</h3>
+                    <p class="text-muted">No products are expiring soon.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
